@@ -77,7 +77,6 @@ function validarDoc(v){
 document.getElementById("doc").addEventListener("input", function(e){ e.target.value = mascaraDoc(e.target.value); });
 document.getElementById("tel").addEventListener("input", function(e){ e.target.value = mascaraTel(e.target.value); });
 function preencherEndereco(d){
-  console.log("[CEP] preencherEndereco recebeu:", d);
   if(!d || d.erro) return false;
   var rua = d.logradouro || d.street;
   var bairro = d.bairro || d.neighborhood;
@@ -90,20 +89,19 @@ function preencherEndereco(d){
   return false;
 }
 function buscarCep(cep){
-  console.log("[CEP] buscando:", cep);
   // 1) BrasilAPI (fetch com CORS liberado)
   fetch("https://brasilapi.com.br/api/cep/v2/" + cep)
     .then(function(r){ return r.json(); })
-    .then(function(d){ console.log("[CEP] BrasilAPI respondeu:", d); if(!preencherEndereco(d)){ console.log("[CEP] BrasilAPI sem endereco, tentando ViaCEP"); buscarCepViaCep(cep); } })
-    .catch(function(e){ console.log("[CEP] BrasilAPI falhou:", e); buscarCepViaCep(cep); });
+    .then(function(d){ if(!preencherEndereco(d)) buscarCepViaCep(cep); })
+    .catch(function(){ buscarCepViaCep(cep); });
 }
 function buscarCepViaCep(cep){
   // 2) ViaCEP via JSONP (funciona tambem abrindo o arquivo direto)
   var cb = "viacepCb" + Date.now();
-  window[cb] = function(d){ console.log("[CEP] ViaCEP respondeu:", d); preencherEndereco(d); delete window[cb]; };
+  window[cb] = function(d){ preencherEndereco(d); delete window[cb]; };
   var s = document.createElement("script");
   s.src = "https://viacep.com.br/ws/" + cep + "/json/?callback=" + cb;
-  s.onerror = function(e){ console.log("[CEP] ViaCEP JSONP falhou:", e);
+  s.onerror = function(){
     fetch("https://viacep.com.br/ws/" + cep + "/json/")
       .then(function(r){ return r.json(); }).then(preencherEndereco).catch(function(){});
   };
@@ -112,7 +110,6 @@ function buscarCepViaCep(cep){
 document.getElementById("cep").addEventListener("input", function(e){
   e.target.value = mascaraCep(e.target.value);
   var cep = soDigitos(e.target.value);
-  console.log("[CEP] digitado:", e.target.value, "digitos:", cep.length);
   if(cep.length === 8) buscarCep(cep);
 });
 document.getElementById("cep").addEventListener("blur", function(e){
