@@ -16,3 +16,10 @@ cartão de crédito parcelado, combinado no atendimento.
 
 Abra o `index.html` no navegador ou publique a pasta em qualquer
 hospedagem estática (Vercel, Netlify, GitHub Pages).
+
+## Estrutura
+
+- `index.html` — estrutura e conteúdo da página
+- `style.css` — todo o visual: cores, cards, botões e layout responsivo
+- `script.js` — toda a lógica: máscaras, validações, busca de CEP e envio pelo WhatsApp
+- `img/` — artes dos produtos
