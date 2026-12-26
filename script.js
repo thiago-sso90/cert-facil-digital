@@ -31,11 +31,12 @@ function escolher(produto){
 
 function soDigitos(s){ return s.replace(/\D/g,""); }
 function mascaraDoc(v){
-  v = soDigitos(v).slice(0,14);
-  if(v.length <= 11){
-    return v.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2");
+  // CNPJ alfanumerico: 12 primeiros caracteres podem ter letras, 2 ultimos sao digitos.
+  var limpo = v.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,14);
+  if(!/[A-Z]/.test(limpo) && limpo.length <= 11){
+    return limpo.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2");
   }
-  return v.replace(/(\d{2})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1/$2").replace(/(\d{4})(\d{1,2})$/,"$1-$2");
+  return limpo.replace(/^(.{2})(.)/,"$1.$2").replace(/^(.{2}\..{3})(.)/,"$1.$2").replace(/^(.{2}\..{3}\..{3})(.)/,"$1/$2").replace(/^(.{2}\..{3}\..{3}\/.{4})(.{1,2})$/,"$1-$2");
 }
 function mascaraTel(v){
   v = soDigitos(v).slice(0,11);
@@ -62,15 +63,19 @@ function validarDoc(v){
     resto = (soma*10) % 11; if(resto === 10) resto = 0;
     return resto === parseInt(d[10]);
   }
-  if(d.length === 14){
+  var cnpj = v.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(cnpj.length === 14){
+    if(!/^\d{2}$/.test(cnpj.slice(12))) return false;
+    if(/^(.)\1+$/.test(cnpj)) return false;
     var pesos1 = [5,4,3,2,9,8,7,6,5,4,3,2], pesos2 = [6,5,4,3,2,9,8,7,6,5,4,3,2], s = 0, j, r;
-    for(j=0;j<12;j++) s += parseInt(d[j]) * pesos1[j];
+    // Valor de cada caractere: codigo ASCII - 48 (0-9 = 0-9, A = 17, B = 18, ...)
+    for(j=0;j<12;j++) s += (cnpj.charCodeAt(j) - 48) * pesos1[j];
     r = s % 11; var dv1 = r < 2 ? 0 : 11 - r;
-    if(dv1 !== parseInt(d[12])) return false;
+    if(dv1 !== parseInt(cnpj[12])) return false;
     s = 0;
-    for(j=0;j<13;j++) s += parseInt(d[j]) * pesos2[j];
+    for(j=0;j<13;j++) s += (cnpj.charCodeAt(j) - 48) * pesos2[j];
     r = s % 11; var dv2 = r < 2 ? 0 : 11 - r;
-    return dv2 === parseInt(d[13]);
+    return dv2 === parseInt(cnpj[13]);
   }
   return false;
 }
